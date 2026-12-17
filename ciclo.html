@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciclo das Notas — MPB Sound Lab</title>
+<meta name="description" content="Toque numa nota e veja a escala maior, o campo harmônico e a progressão de louvor naquele tom. Material de estudo gratuito do MPB Sound Lab.">
+<style>
+:root{--fundo:#141a33;--painel:#1c2447;--painel2:#232b52;--ciano:#00dcff;--magenta:#ff4fd8;--amarelo:#ffd83d;--texto:#eef1ff;--suave:#aab3d9}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#141a33,#1a2145);color:var(--texto);margin:0;padding:20px 16px 32px;text-align:center}
+h1{font-size:28px;margin:8px 0 4px;background:linear-gradient(90deg,var(--ciano),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--suave);max-width:520px;margin:0 auto 8px;line-height:1.5}
+.notas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px auto;max-width:560px}
+button.nota{background:var(--painel2);color:#fff;border:2px solid var(--ciano);border-radius:12px;padding:12px 16px;font-size:18px;cursor:pointer;min-width:56px}
+button.nota.ativo{background:var(--amarelo);color:#141a33;border-color:var(--amarelo);font-weight:700}
+.painel{background:var(--painel);border-radius:16px;padding:18px;max-width:560px;margin:14px auto;text-align:left}
+.painel h2{margin:0 0 10px;font-size:19px;color:var(--ciano)}
+.graus{display:flex;flex-wrap:wrap;gap:6px}
+.grau{background:var(--painel2);border-radius:10px;padding:8px 10px;text-align:center;min-width:52px}
+.grau b{display:block;font-size:17px}
+.grau small{color:var(--amarelo)}
+.teclado{position:relative;height:110px;max-width:560px;margin:6px auto 0}
+.branca{position:absolute;top:0;height:110px;background:#f4f6ff;border:1px solid #9aa3c7;border-radius:0 0 6px 6px}
+.branca span{position:absolute;bottom:4px;left:0;right:0;font-size:10px;color:#445;text-align:center}
+.branca.acesa{background:var(--amarelo)}
+.branca.docentral{outline:3px solid var(--magenta);outline-offset:-3px}
+.preta{position:absolute;top:0;height:66px;background:#22263d;border-radius:0 0 5px 5px;z-index:2}
+.preta.acesa{background:var(--ciano)}
+.acordes{display:flex;flex-wrap:wrap;gap:6px}
+.acorde{background:var(--painel2);border-radius:10px;padding:8px 10px;text-align:center;min-width:56px}
+.acorde b{display:block;font-size:16px}
+.acorde small{color:var(--suave)}
+.prog{font-size:19px;line-height:1.7}
+.prog b{color:var(--amarelo)}
+button.ouvir{background:var(--amarelo);color:#141a33;border:none;border-radius:12px;padding:12px 20px;font-size:17px;font-weight:700;cursor:pointer;margin-top:6px}
+footer{margin-top:28px;color:var(--suave);font-size:14px;line-height:1.6}
+a{color:var(--ciano)}
+</style>
+</head>
+<body>
+<h1>🎹 Ciclo das Notas</h1>
+<p class="sub">Toque numa nota e veja a escala maior dela, os acordes que combinam e uma progressão de louvor pronta naquele tom. Estou aprendendo junto com vocês!</p>
+<div class="notas" id="notas"></div>
+<div class="painel">
+  <h2 id="titulo-escala">Escolha uma nota pra começar</h2>
+  <div class="graus" id="graus"></div>
+  <p id="formula" style="color:var(--suave);margin:10px 0 0"></p>
+  <div class="teclado" id="teclado"></div>
+  <p style="color:var(--suave);font-size:13px;margin:6px 0 0">Teclas amarelas = notas da escala · contorno rosa = Dó central, a nota bem no meio do teclado</p>
+  <button class="ouvir" id="ouvir" style="display:none">▶ Ouvir a escala</button>
+</div>
+<div class="painel" id="painel-campo" style="display:none">
+  <h2>Campo harmônico — os acordes que combinam</h2>
+  <div class="acordes" id="acordes"></div>
+  <p class="prog" id="progressao" style="margin:12px 0 0"></p>
+</div>
+<footer>MPB Sound Lab — Laboratório de som do Matheus · vamos aprender juntos<br><a href="index.html">← Voltar pros materiais de estudo</a></footer>
+<script>
+const DADOS={
+ 'C':{nome:'Dó',escala:['C','D','E','F','G','A','B'],arm:'nenhum sustenido nem bemol'},
+ 'G':{nome:'Sol',escala:['G','A','B','C','D','E','F#'],arm:'1 sustenido (F#)'},
+ 'D':{nome:'Ré',escala:['D','E','F#','G','A','B','C#'],arm:'2 sustenidos (F#, C#)'},
+ 'A':{nome:'Lá',escala:['A','B','C#','D','E','F#','G#'],arm:'3 sustenidos (F#, C#, G#)'},
+ 'E':{nome:'Mi',escala:['E','F#','G#','A','B','C#','D#'],arm:'4 sustenidos (F#, C#, G#, D#)'},
+ 'B':{nome:'Si',escala:['B','C#','D#','E','F#','G#','A#'],arm:'5 sustenidos (F#, C#, G#, D#, A#)'},
+ 'F#':{nome:'Fá#',escala:['F#','G#','A#','B','C#','D#','E#'],arm:'6 sustenidos'},
+ 'F':{nome:'Fá',escala:['F','G','A','Bb','C','D','E'],arm:'1 bemol (Bb)'},
+ 'Bb':{nome:'Si♭',escala:['Bb','C','D','Eb','F','G','A'],arm:'2 bemóis (Bb, Eb)'},
+ 'Eb':{nome:'Mi♭',escala:['Eb','F','G','Ab','Bb','C','D'],arm:'3 bemóis (Bb, Eb, Ab)'},
+ 'Ab':{nome:'Lá♭',escala:['Ab','Bb','C','Db','Eb','F','G'],arm:'4 bemóis (Bb, Eb, Ab, Db)'},
+ 'Db':{nome:'Ré♭',escala:['Db','Eb','F','Gb','Ab','Bb','C'],arm:'5 bemóis (Bb, Eb, Ab, Db, Gb)'}
+};
+const ORDEM=['C','G','D','A','E','B','F#','F','Bb','Eb','Ab','Db'];
+const GRAUS=['1','2','3','4','5','6','7'];
+const QUAL=['','m','m','','','m','°'];
+const ROMANOS=['I','ii','iii','IV','V','vi','vii°'];
+const SEMI={'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'E#':5,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11};
+let atual=null;
+const caixa=document.getElementById('notas');
+ORDEM.forEach(n=>{
+  const b=document.createElement('button');b.className='nota';b.textContent=n;b.dataset.nota=n;
+  b.onclick=()=>mostrar(n);caixa.appendChild(b);
+});
+function mostrar(n){
+  atual=n;
+  document.querySelectorAll('button.nota').forEach(x=>x.classList.toggle('ativo',x.dataset.nota===n));
+  const d=DADOS[n];
+  document.getElementById('titulo-escala').textContent='Escala de '+d.nome+' maior ('+n+')';
+  document.getElementById('graus').innerHTML=d.escala.map((nota,i)=>'<div class="grau"><b>'+nota+'</b><small>grau '+GRAUS[i]+'</small></div>').join('');
+  document.getElementById('formula').textContent='Fórmula da escala maior: T · T · ST · T · T · T · ST — armadura: '+d.arm+'.';
+  desenharTeclado(new Set(d.escala.map(x=>SEMI[x])));
+  const acordes=d.escala.map((nota,i)=>nota+QUAL[i]);
+  document.getElementById('acordes').innerHTML=acordes.map((a,i)=>'<div class="acorde"><b>'+a+'</b><small>'+ROMANOS[i]+'</small></div>').join('');
+  document.getElementById('progressao').innerHTML='Progressão de louvor pronta (I–V–vi–IV): <b>'+acordes[0]+'</b> → <b>'+acordes[4]+'</b> → <b>'+acordes[5]+'</b> → <b>'+acordes[3]+'</b>';
+  document.getElementById('painel-campo').style.display='block';
+  document.getElementById('ouvir').style.display='inline-block';
+}
+function desenharTeclado(acesas){
+  const t=document.getElementById('teclado');t.innerHTML='';
+  const brancas=['C','D','E','F','G','A','B'];
+  const total=15, larg=100/total;
+  for(let o=0;o<2;o++)for(let i=0;i<7;i++){
+    const idx=o*7+i, nome=brancas[i];
+    const d=document.createElement('div');d.className='branca'+(acesas.has(SEMI[nome])?' acesa':'');
+    if(o===0&&nome==='C')d.classList.add('docentral');
+    d.style.left=(idx*larg)+'%';d.style.width=larg+'%';
+    d.innerHTML='<span>'+nome+'</span>';t.appendChild(d);
+  }
+  const ult=document.createElement('div');ult.className='branca'+(acesas.has(0)?' acesa':'');
+  ult.style.left=(14*larg)+'%';ult.style.width=larg+'%';ult.innerHTML='<span>C</span>';t.appendChild(ult);
+  const pretas={'C':1,'D':3,'F':6,'G':8,'A':10};
+  for(let o=0;o<2;o++)for(const nome in pretas){
+    const pos=(o*7+brancas.indexOf(nome)+1)*larg;
+    const d=document.createElement('div');d.className='preta'+(acesas.has(pretas[nome])?' acesa':'');
+    d.style.left='calc('+pos+'% - '+(larg*0.31)+'%)';d.style.width=(larg*0.62)+'%';t.appendChild(d);
+  }
+}
+document.getElementById('ouvir').onclick=()=>{
+  if(!atual)return;
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const base=261.63, passos=[0,2,4,5,7,9,11,12];
+  passos.forEach((s,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='triangle';o.frequency.value=base*Math.pow(2,(SEMI[atual]+s)/12);
+    g.gain.setValueAtTime(0.0001,ctx.currentTime+i*0.42);
+    g.gain.exponentialRampToValueAtTime(0.25,ctx.currentTime+i*0.42+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+i*0.42+0.4);
+    o.connect(g).connect(ctx.destination);o.start(ctx.currentTime+i*0.42);o.stop(ctx.currentTime+i*0.42+0.45);
+  });
+};
+mostrar('C');
+</script>
+</body>
+</html>
