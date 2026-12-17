@@ -37,6 +37,8 @@ button.ouvir{background:var(--amarelo);color:#141a33;border:none;border-radius:1
 footer{margin-top:28px;color:var(--suave);font-size:14px;line-height:1.6}
 a{color:var(--ciano)}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1e5a">
 </head>
 <body>
 <h1>🎹 Ciclo das Notas</h1>
@@ -131,5 +133,6 @@ document.getElementById('ouvir').onclick=()=>{
 };
 mostrar('C');
 </script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
 </body>
 </html>
