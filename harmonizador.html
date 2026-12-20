@@ -113,7 +113,7 @@
     <p class="hint">Cada coluna é um acorde do campo harmônico do tom escolhido. Os botões de naipe tocam só aquela voz, pra cada cantor ensaiar a sua linha.</p>
   </div>
 </main>
-<footer>Laboratório de som do Matheus — vamos aprender juntos</footer>
+<footer>Laboratório de som do Matheus — vamos aprender juntos<br><small>Piano: Salamander Grand Piano (CC-BY 3.0)</small></footer>
 
 <script id="engine">
 "use strict";
@@ -320,12 +320,65 @@ function refresh() {
 }
 
 /* áudio */
+/* ===== Piano amostrado: Salamander Grand Piano (Yamaha C5, Alexander Holm, CC-BY 3.0) ===== */
+const SAMPLE_MAP = {36:"C2",39:"Ds2",42:"Fs2",45:"A2",48:"C3",51:"Ds3",54:"Fs3",57:"A3",60:"C4",63:"Ds4",66:"Fs4",69:"A4",72:"C5",75:"Ds5",78:"Fs5",81:"A5",84:"C6"};
+const sampleBuffers = {};
+let samplesState = "idle"; // idle | loading | ready | failed
+function loadSamples() {
+  if (samplesState !== "idle") return;
+  samplesState = "loading";
+  const ac = ctx();
+  const jobs = Object.entries(SAMPLE_MAP).map(([midi, name]) =>
+    fetch("samples/" + name + ".b64")
+      .then(r => { if (!r.ok) throw new Error("sample " + name); return r.text(); })
+      .then(b64 => {
+        const bin = atob(b64.trim());
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return ac.decodeAudioData(bytes.buffer);
+      })
+      .then(buf => { sampleBuffers[midi] = buf; })
+  );
+  Promise.all(jobs)
+    .then(() => { samplesState = "ready"; })
+    .catch(() => { samplesState = Object.keys(sampleBuffers).length ? "ready" : "failed"; });
+}
+function nearestSample(midi) {
+  let best = null, bestDist = 1e9;
+  for (const m of Object.keys(sampleBuffers)) {
+    const d = Math.abs(+m - midi);
+    if (d < bestDist) { bestDist = d; best = +m; }
+  }
+  return best;
+}
+function playSampled(midi, when, dur, vol) {
+  const ac = ctx();
+  const sm = nearestSample(midi);
+  if (sm === null) return false;
+  const t = ac.currentTime + when;
+  const src = ac.createBufferSource();
+  src.buffer = sampleBuffers[sm];
+  src.playbackRate.value = Math.pow(2, (midi - sm) / 12);
+  const g = ac.createGain();
+  const peak = Math.min(1, vol * 1.6);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(peak, t + 0.008);
+  const rel = Math.max(dur, 0.35);
+  g.gain.setValueAtTime(peak, t + rel);
+  g.gain.exponentialRampToValueAtTime(0.001, t + rel + 0.25);
+  src.connect(g); g.connect(ac.destination);
+  src.start(t); src.stop(t + rel + 0.35);
+  return true;
+}
+
 function ctx() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === "suspended") audioCtx.resume();
   return audioCtx;
 }
 function playTone(midi, when, dur, vol) {
+  loadSamples();
+  if (samplesState === "ready" && playSampled(midi, when, dur, vol)) return;
   const ac = ctx();
   const t = ac.currentTime + when;
   const freq = 440 * Math.pow(2, (midi - 69) / 12);
