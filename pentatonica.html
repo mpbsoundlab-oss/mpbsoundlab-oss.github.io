@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pentatônica pra solar sem medo — MPB Sound Lab</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0b2a6b,#123a8f 55%,#0a1f4d);color:#fff;min-height:100vh;padding:16px}
+  .topo{text-align:center;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-bottom:14px}
+  .topo .marca{font-size:22px;font-weight:800;background:linear-gradient(90deg,#37e6ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{text-align:center;font-size:24px;margin:10px 0 4px}
+  .sub{text-align:center;color:#cfe0ff;font-size:14px;margin-bottom:16px;line-height:1.5}
+  .tons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+  .tons button{background:#fff;color:#123a8f;border:none;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+  .tons button.ativo{background:#ffd81f;color:#123a8f}
+  .notas5{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+  .notas5 span{background:#ffd81f;color:#123a8f;border-radius:10px;padding:8px 14px;font-weight:800;font-size:17px}
+  .teclado{position:relative;display:flex;max-width:640px;margin:0 auto 16px;height:180px}
+  .branca{flex:1;background:#fff;border:1px solid #9db4e8;border-radius:0 0 6px 6px;position:relative;cursor:pointer}
+  .branca.penta{background:#ffd81f}
+  .branca.tocando{background:#7CFC9B}
+  .branca small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;color:#123a8f;font-weight:700}
+  .preta{position:absolute;top:0;width:4.4%;height:58%;background:#111;border-radius:0 0 5px 5px;cursor:pointer;z-index:2}
+  .preta.penta{background:#c9a400}
+  .preta.tocando{background:#2e9e57}
+  .acoes{text-align:center;margin-bottom:12px}
+  .acoes button{background:#ffd81f;color:#123a8f;border:none;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:800;cursor:pointer;margin:4px}
+  .msg{text-align:center;color:#cfe0ff;font-size:15px;max-width:560px;margin:0 auto 14px;line-height:1.5;min-height:44px}
+  .prog{text-align:center;color:#9fd8ff;font-size:14px;margin-bottom:14px}
+  .rodape{text-align:center;font-size:13px;color:#9fd8ff;margin-top:18px}
+</style>
+</head>
+<body>
+  <div class="topo"><div class="marca">MPB SOUND LAB</div></div>
+  <h1>Pentatônica pra solar sem medo</h1>
+  <p class="sub">Escolha o tom: as 5 notas amarelas são a pentatônica. Toque nelas em qualquer ordem sobre o louvor — e termine a frase numa nota do acorde.</p>
+  <div class="tons" id="tons"></div>
+  <div class="notas5" id="notas5"></div>
+  <div class="teclado" id="teclado"></div>
+  <div class="acoes">
+    <button id="btn-escala">▶ Ouvir as 5 notas</button>
+    <button id="btn-fill">▶ Fill sobre I–vi–IV–V</button>
+  </div>
+  <p class="prog" id="prog-texto"></p>
+  <p class="msg" id="msg">Toque nas teclas amarelas: elas não brigam com o acorde. As brancas fora da pentatônica são as que mais pedem cuidado.</p>
+  <p class="rodape"><a href="index.html" style="color:#ffd81f;font-weight:700">← Todos os estudos</a><br><br>Laboratório de som do Matheus — vamos aprender juntos<br><small>Piano: Salamander Grand Piano (CC-BY 3.0)</small></p>
+<script>
+const PT={0:'Dó',1:'Dó#',2:'Ré',3:'Ré#',4:'Mi',5:'Fá',6:'Fá#',7:'Sol',8:'Sol#',9:'Lá',10:'Lá#',11:'Si'};
+const NOMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const PENTA=[0,2,4,7,9]; /* graus 1 2 3 5 6 */
+const ESCALA=[0,2,4,5,7,9,11];
+const QUAL=['','m','m','','','m','°'];
+let tom=0, ctx=null;
+function audio(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
+function freq(midi){return 440*Math.pow(2,(midi-69)/12);}
+/* Piano amostrado: Salamander Grand Piano (Yamaha C5, Alexander Holm, CC-BY 3.0) */
+const SAMPLE_MAP={36:"C2",39:"Ds2",42:"Fs2",45:"A2",48:"C3",51:"Ds3",54:"Fs3",57:"A3",60:"C4",63:"Ds4",66:"Fs4",69:"A4",72:"C5",75:"Ds5",78:"Fs5",81:"A5",84:"C6"};
+const sampleBuffers={}; let samplesState="idle";
+function loadSamples(){
+  if(samplesState!=="idle")return; samplesState="loading";
+  const ac=audio();
+  const jobs=Object.entries(SAMPLE_MAP).map(([midi,name])=>
+    fetch("samples/"+name+".b64").then(r=>{if(!r.ok)throw new Error(name);return r.text();})
+    .then(b64=>{const bin=atob(b64.trim());const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      return ac.decodeAudioData(bytes.buffer);})
+    .then(buf=>{sampleBuffers[midi]=buf;}));
+  Promise.all(jobs).then(()=>{samplesState="ready";})
+    .catch(()=>{samplesState=Object.keys(sampleBuffers).length?"ready":"failed";});
+}
+function nearestSample(midi){let best=null,bd=1e9;for(const m of Object.keys(sampleBuffers)){const d=Math.abs(+m-midi);if(d<bd){bd=d;best=+m;}}return best;}
+function playNote(midi,quando,dur,vol){
+  loadSamples();
+  const ac=audio(), t=ac.currentTime+quando;
+  if(samplesState==="ready"){
+    const sm=nearestSample(midi);
+    if(sm!==null){
+      const src=ac.createBufferSource(); src.buffer=sampleBuffers[sm];
+      src.playbackRate.value=Math.pow(2,(midi-sm)/12);
+      const g=ac.createGain(); const peak=Math.min(1,vol*1.6);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+.008);
+      const rel=Math.max(dur,.35);
+      g.gain.setValueAtTime(peak,t+rel); g.gain.exponentialRampToValueAtTime(.001,t+rel+.25);
+      src.connect(g); g.connect(ac.destination); src.start(t); src.stop(t+rel+.35);
+      return;
+    }
+  }
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type='triangle'; o.frequency.value=freq(midi);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
+  g.gain.exponentialRampToValueAtTime(.001,t+Math.max(dur,.3));
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+Math.max(dur,.3)+.05);
+}
+function pentaSet(){return new Set(PENTA.map(s=>(tom+s)%12));}
+function acorde(degIdx){ /* degIdx 0..6 na escala maior */
+  const root=(tom+ESCALA[degIdx])%12;
+  const third=(tom+ESCALA[(degIdx+2)%7]+(degIdx+2>6?12:0))%12;
+  const fifth=(tom+ESCALA[(degIdx+4)%7]+(degIdx+4>6?12:0))%12;
+  return {name:NOMES[root]+QUAL[degIdx], notes:[root,third,fifth]};
+}
+function desenharTons(){
+  const el=document.getElementById('tons'); el.innerHTML='';
+  for(let i=0;i<12;i++){const b=document.createElement('button');b.textContent=PT[i];if(i===tom)b.className='ativo';
+    b.onclick=()=>{tom=i;desenhar();};el.appendChild(b);}
+}
+function desenhar(){
+  desenharTons();
+  const ps=pentaSet();
+  const n5=document.getElementById('notas5'); n5.innerHTML='';
+  PENTA.forEach(s=>{const sp=document.createElement('span');sp.textContent=PT[(tom+s)%12];n5.appendChild(sp);});
+  const prog=[acorde(0),acorde(5),acorde(3),acorde(4)];
+  document.getElementById('prog-texto').textContent='Progressão de louvor em '+PT[tom]+': '+prog.map(a=>a.name).join(' – ')+' (I–vi–IV–V)';
+  const tec=document.getElementById('teclado'); tec.innerHTML='';
+  const base=60; /* C4..B5, 2 oitavas */
+  const brancas=[0,2,4,5,7,9,11];
+  let whiteIdx=0; const totalWhite=14;
+  for(let oit=0;oit<2;oit++){
+    brancas.forEach(semi=>{
+      const midi=base+oit*12+semi;
+      const d=document.createElement('div'); d.className='branca'+(ps.has(midi%12)?' penta':'');
+      d.innerHTML='<small>'+PT[midi%12]+'</small>';
+      d.onclick=()=>tocar(midi,d);
+      tec.appendChild(d); whiteIdx++;
+    });
+  }
+  /* pretas posicionadas sobre as brancas */
+  const pretas=[1,3,6,8,10];
+  for(let oit=0;oit<2;oit++){
+    pretas.forEach(semi=>{
+      const midi=base+oit*12+semi;
+      const d=document.createElement('div'); d.className='preta'+(ps.has(midi%12)?' penta':'');
+      const posBefore=brancas.filter(w=>w<semi).length+oit*7;
+      d.style.left='calc('+(posBefore/totalWhite*100)+'% - 2.2%)';
+      d.onclick=(e)=>{e.stopPropagation();tocar(midi,d);};
+      tec.appendChild(d);
+    });
+  }
+}
+function tocar(midi,el){
+  playNote(midi,0,.5,.5);
+  el.classList.add('tocando'); setTimeout(()=>el.classList.remove('tocando'),350);
+  const ps=pentaSet(), msg=document.getElementById('msg');
+  if(ps.has(midi%12)) msg.textContent=PT[midi%12]+' é da pentatônica de '+PT[tom]+' — pode solar sem medo. Termine a frase numa nota do acorde pra soar resolvido.';
+  else msg.textContent=PT[midi%12]+' ficou fora da pentatônica de '+PT[tom]+' — é uma das notas que mais brigam com o acorde. No começo, deixa ela de fora.';
+}
+document.getElementById('btn-escala').onclick=()=>{
+  PENTA.forEach((s,i)=>playNote(60+tom+s,i*.35,.5,.5));
+  playNote(72+tom,PENTA.length*.35,.8,.5);
+};
+document.getElementById('btn-fill').onclick=()=>{
+  const prog=[acorde(0),acorde(5),acorde(3),acorde(4)];
+  const ps=[...pentaSet()];
+  prog.forEach((ac,ci)=>{
+    const t0=ci*1.6;
+    ac.notes.forEach(n=>playNote(48+((n-tom+12)%12)+tom,t0,1.4,.28));
+    const alvo=ac.notes[0];
+    const fill=[ps[2],ps[3],ps[1],alvo];
+    fill.forEach((n,i)=>playNote(72+((n-tom+12)%12)+tom,t0+.2+i*.3,.45,.45));
+  });
+  document.getElementById('msg').textContent='Ouviu? Cada fill termina na nota do acorde que está tocando — é isso que faz a frase soar resolvida, sem medo.';
+};
+desenhar();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body>
+</html>
