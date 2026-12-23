@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Não sabe o tom? Gira aqui — MPB Sound Lab</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0b2a6b,#123a8f 55%,#0a1f4d);color:#fff;min-height:100vh;padding:16px}
+  .topo{text-align:center;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-bottom:14px}
+  .topo .marca{font-size:22px;font-weight:800;background:linear-gradient(90deg,#37e6ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{text-align:center;font-size:24px;margin:10px 0 4px}
+  .sub{text-align:center;color:#cfe0ff;font-size:14px;margin-bottom:16px;line-height:1.5;max-width:560px;margin-left:auto;margin-right:auto}
+  .bloco{max-width:640px;margin:0 auto 16px}
+  .rotulo{text-align:center;font-weight:800;color:#ffd81f;margin-bottom:8px;font-size:15px}
+  .tons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .tons button{background:#fff;color:#123a8f;border:none;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+  .tons button.ativo{background:#ffd81f;color:#123a8f}
+  table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
+  th,td{padding:10px 8px;text-align:center;font-size:16px}
+  th{background:rgba(255,255,255,.14);color:#9fd8ff;font-size:14px}
+  td.grau{color:#ffd81f;font-weight:800}
+  td.acorde{font-weight:800;font-size:18px}
+  tr.prog td{background:rgba(255,216,31,.14)}
+  tr.tocando td{background:rgba(124,252,155,.35)}
+  .acoes{text-align:center;margin-bottom:12px}
+  .acoes button{background:#ffd81f;color:#123a8f;border:none;border-radius:999px;padding:12px 20px;font-size:15px;font-weight:800;cursor:pointer;margin:4px}
+  .msg{text-align:center;color:#cfe0ff;font-size:15px;max-width:560px;margin:0 auto 14px;line-height:1.5;min-height:44px}
+  .passos{max-width:560px;margin:0 auto 14px;color:#cfe0ff;font-size:15px;line-height:1.6;padding-left:22px}
+  .passos b{color:#ffd81f}
+  .rodape{text-align:center;font-size:13px;color:#9fd8ff;margin-top:18px}
+</style>
+</head>
+<body>
+  <div class="topo"><div class="marca">MPB SOUND LAB</div></div>
+  <h1>Não sabe o tom? Gira aqui</h1>
+  <p class="sub">O cantor mudou o tom e você travou? Escolha o tom em que você sabe tocar e o tom novo: cada acorde gira junto, grau por grau — é o Ciclo das Notas trabalhando por você.</p>
+
+  <div class="bloco">
+    <p class="rotulo">1 · Tom que você já sabe (origem)</p>
+    <div class="tons" id="tons-origem"></div>
+  </div>
+  <div class="bloco">
+    <p class="rotulo">2 · Tom novo do cantor (destino)</p>
+    <div class="tons" id="tons-destino"></div>
+  </div>
+
+  <div class="bloco">
+    <table>
+      <thead><tr><th>Grau</th><th id="th-origem">Origem</th><th>→</th><th id="th-destino">Destino</th></tr></thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </div>
+
+  <div class="acoes">
+    <button id="btn-dois">▶ Ouvir I–V–vi–IV nos dois tons</button>
+    <button id="btn-destino">▶ Só no tom novo</button>
+  </div>
+  <p class="msg" id="msg"></p>
+
+  <ol class="passos">
+    <li><b>Ache o grau, não a nota.</b> Se no tom antigo o acorde era o <b>vi</b>, no tom novo ele continua sendo o <b>vi</b> — só muda o nome.</li>
+    <li><b>Gire tudo junto.</b> A música inteira anda a mesma distância no ciclo; nenhum acorde fica pra trás.</li>
+    <li><b>Treine a progressão.</b> I–V–vi–IV aparece em metade dos louvores: ouça nos dois tons até o ouvido acostumar.</li>
+  </ol>
+
+  <p class="rodape"><a href="index.html" style="color:#ffd81f;font-weight:700">← Todos os estudos</a><br><br>Laboratório de som do Matheus — vamos aprender juntos<br><small>Piano: Salamander Grand Piano (CC-BY 3.0)</small></p>
+<script>
+/* 12 tons maiores com grafia correta: escala e campo harmônico conferidos */
+const KEYS=[
+ {pt:'Dó',   pc:0,  nome:'C',  acordes:['C','Dm','Em','F','G','Am','B°']},
+ {pt:'Réb',  pc:1,  nome:'Db', acordes:['Db','Ebm','Fm','Gb','Ab','Bbm','C°']},
+ {pt:'Ré',   pc:2,  nome:'D',  acordes:['D','Em','F#m','G','A','Bm','C#°']},
+ {pt:'Mib',  pc:3,  nome:'Eb', acordes:['Eb','Fm','Gm','Ab','Bb','Cm','D°']},
+ {pt:'Mi',   pc:4,  nome:'E',  acordes:['E','F#m','G#m','A','B','C#m','D#°']},
+ {pt:'Fá',   pc:5,  nome:'F',  acordes:['F','Gm','Am','Bb','C','Dm','E°']},
+ {pt:'Fá#',  pc:6,  nome:'F#', acordes:['F#','G#m','A#m','B','C#','D#m','E#°']},
+ {pt:'Sol',  pc:7,  nome:'G',  acordes:['G','Am','Bm','C','D','Em','F#°']},
+ {pt:'Láb',  pc:8,  nome:'Ab', acordes:['Ab','Bbm','Cm','Db','Eb','Fm','G°']},
+ {pt:'Lá',   pc:9,  nome:'A',  acordes:['A','Bm','C#m','D','E','F#m','G#°']},
+ {pt:'Sib',  pc:10, nome:'Bb', acordes:['Bb','Cm','Dm','Eb','F','Gm','A°']},
+ {pt:'Si',   pc:11, nome:'B',  acordes:['B','C#m','D#m','E','F#','G#m','A#°']}
+];
+const GRAUS=['I','ii','iii','IV','V','vi','vii°'];
+const ESCALA=[0,2,4,5,7,9,11];
+const TERCA=[4,3,3,4,4,3,3]; /* terça maior/menor por grau */
+const QUINTA=[7,7,7,7,7,7,6]; /* quinta justa; diminuta no vii° */
+const PROG=[0,4,5,3]; /* I V vi IV */
+let origem=0, destino=3, ctx=null; /* Dó -> Mib, como no vídeo */
+function audio(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
+function freq(midi){return 440*Math.pow(2,(midi-69)/12);}
+/* Piano amostrado: Salamander Grand Piano (Yamaha C5, Alexander Holm, CC-BY 3.0) */
+const SAMPLE_MAP={36:"C2",39:"Ds2",42:"Fs2",45:"A2",48:"C3",51:"Ds3",54:"Fs3",57:"A3",60:"C4",63:"Ds4",66:"Fs4",69:"A4",72:"C5",75:"Ds5",78:"Fs5",81:"A5",84:"C6"};
+const sampleBuffers={}; let samplesState="idle";
+function loadSamples(){
+  if(samplesState!=="idle")return; samplesState="loading";
+  const ac=audio();
+  const jobs=Object.entries(SAMPLE_MAP).map(([midi,name])=>
+    fetch("samples/"+name+".b64").then(r=>{if(!r.ok)throw new Error(name);return r.text();})
+    .then(b64=>{const bin=atob(b64.trim());const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      return ac.decodeAudioData(bytes.buffer);})
+    .then(buf=>{sampleBuffers[midi]=buf;}));
+  Promise.all(jobs).then(()=>{samplesState="ready";})
+    .catch(()=>{samplesState=Object.keys(sampleBuffers).length?"ready":"failed";});
+}
+function nearestSample(midi){let best=null,bd=1e9;for(const m of Object.keys(sampleBuffers)){const d=Math.abs(+m-midi);if(d<bd){bd=d;best=+m;}}return best;}
+function playNote(midi,quando,dur,vol){
+  loadSamples();
+  const ac=audio(), t=ac.currentTime+quando;
+  if(samplesState==="ready"){
+    const sm=nearestSample(midi);
+    if(sm!==null){
+      const src=ac.createBufferSource(); src.buffer=sampleBuffers[sm];
+      src.playbackRate.value=Math.pow(2,(midi-sm)/12);
+      const g=ac.createGain(); const peak=Math.min(1,vol*1.6);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+.008);
+      const rel=Math.max(dur,.35);
+      g.gain.setValueAtTime(peak,t+rel); g.gain.exponentialRampToValueAtTime(.001,t+rel+.25);
+      src.connect(g); g.connect(ac.destination); src.start(t); src.stop(t+rel+.35);
+      return;
+    }
+  }
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type='triangle'; o.frequency.value=freq(midi);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
+  g.gain.exponentialRampToValueAtTime(.001,t+Math.max(dur,.3));
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+Math.max(dur,.3)+.05);
+}
+function acordeMidi(tomIdx,grauIdx){
+  const pc=(KEYS[tomIdx].pc+ESCALA[grauIdx])%12;
+  let raiz=60+pc; if(pc>7)raiz-=12; /* fundamental entre Sol3 e Sol4 */
+  return [raiz-12,raiz,raiz+TERCA[grauIdx],raiz+QUINTA[grauIdx]];
+}
+function desenharTons(elId,atual,aoEscolher){
+  const el=document.getElementById(elId); el.innerHTML='';
+  KEYS.forEach((k,i)=>{const b=document.createElement('button');b.textContent=k.pt;if(i===atual)b.className='ativo';
+    b.onclick=()=>aoEscolher(i);el.appendChild(b);});
+}
+function desenhar(){
+  desenharTons('tons-origem',origem,i=>{origem=i;desenhar();});
+  desenharTons('tons-destino',destino,i=>{destino=i;desenhar();});
+  document.getElementById('th-origem').textContent='Em '+KEYS[origem].pt+' maior';
+  document.getElementById('th-destino').textContent='Em '+KEYS[destino].pt+' maior';
+  const tb=document.getElementById('tabela'); tb.innerHTML='';
+  GRAUS.forEach((g,i)=>{
+    const tr=document.createElement('tr');
+    if(PROG.includes(i))tr.className='prog';
+    tr.id='grau-'+i;
+    tr.innerHTML='<td class="grau">'+g+'</td><td class="acorde">'+KEYS[origem].acordes[i]+'</td><td>→</td><td class="acorde">'+KEYS[destino].acordes[i]+'</td>';
+    tb.appendChild(tr);
+  });
+  const dist=(KEYS[destino].pc-KEYS[origem].pc+12)%12;
+  const msg=document.getElementById('msg');
+  if(dist===0){
+    msg.textContent='Mesmo tom: nada gira. Escolha um destino diferente pra ver a mágica acontecer.';
+  }else{
+    msg.textContent='De '+KEYS[origem].pt+' maior pra '+KEYS[destino].pt+' maior, tudo sobe '+dist+(dist===1?' semitom':' semitons')+' no ciclo. '+
+      'A progressão I–V–vi–IV vira '+PROG.map(i=>KEYS[destino].acordes[i]).join(' – ')+'. As linhas amarelas são essa progressão.';
+  }
+}
+function tocarProgressao(tomIdx,inicio){
+  PROG.forEach((grau,i)=>{
+    const t=inicio+i*1.15;
+    acordeMidi(tomIdx,grau).forEach(m=>playNote(m,t,1.05,.32));
+    setTimeout(()=>{
+      document.querySelectorAll('tr.tocando').forEach(tr=>tr.classList.remove('tocando'));
+      const tr=document.getElementById('grau-'+grau);
+      if(tr)tr.classList.add('tocando');
+    },t*1000);
+  });
+  setTimeout(()=>document.querySelectorAll('tr.tocando').forEach(tr=>tr.classList.remove('tocando')),(inicio+PROG.length*1.15)*1000);
+}
+document.getElementById('btn-dois').onclick=()=>{
+  tocarProgressao(origem,0);
+  tocarProgressao(destino,PROG.length*1.15+.5);
+  document.getElementById('msg').textContent='Mesma progressão, dois tons: '+
+    PROG.map(i=>KEYS[origem].acordes[i]).join(' – ')+'  →  '+PROG.map(i=>KEYS[destino].acordes[i]).join(' – ')+
+    '. O desenho dos graus não muda — só gira.';
+};
+document.getElementById('btn-destino').onclick=()=>{
+  tocarProgressao(destino,0);
+  document.getElementById('msg').textContent='Progressão em '+KEYS[destino].pt+' maior: '+PROG.map(i=>KEYS[destino].acordes[i]).join(' – ')+'. Toque junto no seu teclado até ficar automático.';
+};
+desenhar();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body>
+</html>
