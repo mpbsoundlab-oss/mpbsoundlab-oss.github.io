@@ -1,6 +1,6 @@
 # Estude com o MPB Sound Lab 🎹
 
-Materiais de estudo gratuitos do **MPB Sound Lab** — o laboratório de som do Matheus Paulo Bezerra, hobbysta com estrada aprendendo tecnologia e teoria junto com a audiência.
+Materiais de estudo gratuitos do **MPB Sound Lab** — o laboratório de som do Matheus Paulo Bezerra, aprendendo tecnologia e teoria junto com a audiência.
 
 Abre no celular, sem instalar nada:
 
