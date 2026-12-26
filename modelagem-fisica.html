@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelagem física: o piano que não usa gravação — MPB Sound Lab</title><meta name="description" content="Amostra x modelagem física explicado simples: como o Pianoteq calcula o som na hora e onde ele entra no setup da igreja."><style>*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0b2a6b,#123a8f 55%,#0a1f4d);color:#fff;min-height:100vh;padding:16px}
+.topo{text-align:center;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-bottom:14px}
+.marca{font-size:22px;font-weight:800;background:linear-gradient(90deg,#37e6ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{text-align:center;font-size:24px;margin:10px 0 4px}
+.sub{text-align:center;color:#cfe0ff;font-size:14px;margin:0 auto 16px;line-height:1.5;max-width:560px}
+.tons,.acoes{text-align:center;margin-bottom:14px}
+.tons button{background:#fff;color:#123a8f;border:none;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer;margin:3px}
+.tons button.ativo{background:#ffd81f}
+.acordes{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+.acorde{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 8px;min-width:76px;text-align:center;cursor:pointer;color:#fff}
+.acorde b{display:block;font-size:19px;color:#ffd81f}.acorde small{color:#cfe0ff;font-size:12px}
+.acorde.destaque{border-color:#ff4fd8;background:rgba(255,79,216,.18)}
+.acorde.tocando{background:#2e9e57;border-color:#7CFC9B}
+.teclado{position:relative;display:flex;max-width:640px;margin:0 auto 16px;height:170px}
+.branca{flex:1;background:#fff;border:1px solid #9db4e8;border-radius:0 0 6px 6px;position:relative;cursor:pointer}
+.branca.escala{background:#ffd81f}.branca.elevada{background:#ff4fd8}.branca.tocando{background:#7CFC9B}
+.branca small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;color:#123a8f;font-weight:700}
+.preta{position:absolute;top:0;width:4.4%;height:58%;background:#111;border-radius:0 0 5px 5px;cursor:pointer;z-index:2}
+.preta.escala{background:#c9a400}.preta.elevada{background:#ff4fd8}.preta.tocando{background:#2e9e57}
+.acoes button{background:#ffd81f;color:#123a8f;border:none;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;margin:4px}
+.msg{text-align:center;color:#cfe0ff;font-size:15px;max-width:560px;margin:0 auto 14px;line-height:1.5;min-height:44px}
+.secao{max-width:620px;margin:18px auto;background:rgba(255,255,255,.08);border-radius:14px;padding:16px;line-height:1.6;color:#e7efff}
+.secao h2{font-size:19px;color:#ffd81f;margin-bottom:8px}.secao p{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid rgba(255,255,255,.3);padding:8px;text-align:left;font-size:14px}th{color:#ffd81f}
+.rodape{text-align:center;font-size:13px;color:#9fd8ff;margin-top:18px;line-height:1.6}.rodape a{color:#37e6ff}</style></head>
+<body><div class="topo"><div class="marca">MPB SOUND LAB</div></div>
+<h1>O piano que não usa gravação</h1><p class="sub">Amostra é gravação apertando play. Modelagem física é matemática imitando corda, martelo e caixa, calculando o som na hora.</p>
+<div class="acoes"><button id="btn-leve">▶ Toque leve (amostrado)</button><button id="btn-forte">▶ Toque forte (amostrado)</button></div>
+<p class="msg" id="msg"></p>
+<div class="secao"><h2>O piano que não usa gravação</h2><p>A maioria dos pianos de aplicativo funciona por <b>amostra</b>: alguém gravou um piano de verdade, nota por nota, e o aplicativo só aperta o play da gravação certa. É o som que você ouve nos botões aí em cima.</p><p>A <b>modelagem física</b> é outro caminho: não tem gravação nenhuma. O aplicativo calcula o som na hora, com matemática que imita a corda vibrando, o martelo batendo e a caixa de madeira respondendo.</p></div>
+<div class="secao"><h2>Amostra x modelagem, lado a lado</h2>
+<table><tr><th></th><th>Amostra</th><th>Modelagem física</th></tr>
+<tr><td>Como nasce o som</td><td>Gravação de um piano real</td><td>Cálculo na hora, sem gravação</td></tr>
+<tr><td>Tamanho no aparelho</td><td>Pesado: muitas gravações</td><td>Leve: é só matemática</td></tr>
+<tr><td>Resposta ao toque</td><td>Degraus: leve, médio, forte</td><td>Contínua: cada força tem seu som</td></tr>
+<tr><td>Exemplo</td><td>Bancos de timbre gravados</td><td>Pianoteq, da Modartt</td></tr></table>
+<p>Nenhum dos dois é "o certo": amostra tem o som exato daquele piano gravado; modelagem responde ao dedo como um instrumento vivo e cabe fácil no iPad.</p></div>
+<div class="secao"><h2>Onde entra no meu setup da igreja</h2><p>Eu uso o Pianoteq dentro do Synth Module no iPad, tocando pelo teclado controlador. Como ele é leve e responde ao toque, funciona bem ao vivo sem pesar o aparelho.</p>
+<p><small>Transparência: sou afiliado do programa da Modartt. Este estudo é pra você entender a tecnologia, sem link nem desconto prometido aqui.</small></p></div>
+<div class="secao"><h2>Exercício de 5 minutos</h2><p>1) Ouça o toque leve e o forte aí em cima e repare que muda o brilho, não só o volume.</p><p>2) No seu teclado ou aplicativo, toque a mesma nota com forças bem diferentes, do quase nada ao forte.</p><p>3) Repare se o som muda em degraus ou de forma contínua: isso denuncia a tecnologia por trás.</p><p>4) Anote qual resposta combinou mais com o seu jeito de tocar no louvor.</p></div>
+<p class="rodape">Laboratório de som do Matheus — vamos aprender juntos<br><small>Piano: Salamander Grand Piano (CC-BY 3.0) · som ilustrativo amostrado</small><br><a href="./index.html">← Todos os estudos</a></p>
+<script>let ctx=null;function audio(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
+function freq(m){return 440*Math.pow(2,(m-69)/12);}
+const SAMPLE_MAP={36:"C2",39:"Ds2",42:"Fs2",45:"A2",48:"C3",51:"Ds3",54:"Fs3",57:"A3",60:"C4",63:"Ds4",66:"Fs4",69:"A4",72:"C5",75:"Ds5",78:"Fs5",81:"A5",84:"C6"};
+const sampleBuffers={};let samplesState="idle";
+function loadSamples(){if(samplesState!=="idle")return;samplesState="loading";const ac=audio();
+const jobs=Object.entries(SAMPLE_MAP).map(([midi,name])=>fetch("samples/"+name+".b64").then(r=>{if(!r.ok)throw new Error(name);return r.text();}).then(b64=>{const bin=atob(b64.trim());const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return ac.decodeAudioData(bytes.buffer);}).then(buf=>{sampleBuffers[midi]=buf;}));
+Promise.all(jobs).then(()=>{samplesState="ready";}).catch(()=>{samplesState=Object.keys(sampleBuffers).length?"ready":"failed";});}
+function nearestSample(midi){let best=null,bd=1e9;for(const m of Object.keys(sampleBuffers)){const d=Math.abs(+m-midi);if(d<bd){bd=d;best=+m;}}return best;}
+function playNote(midi,quando,dur,vol){loadSamples();const ac=audio(),t=ac.currentTime+quando;
+if(samplesState==="ready"){const sm=nearestSample(midi);if(sm!==null){const src=ac.createBufferSource();src.buffer=sampleBuffers[sm];src.playbackRate.value=Math.pow(2,(midi-sm)/12);const g=ac.createGain();const peak=Math.min(1,vol*1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.008);const rel=Math.max(dur,.35);g.gain.setValueAtTime(peak,t+rel);g.gain.exponentialRampToValueAtTime(.001,t+rel+.25);src.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+rel+.35);return;}}
+const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=freq(midi);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(dur,.3));o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+Math.max(dur,.3)+.05);}
+function tocarNotas(notas,quando,dur,vol){notas.forEach(n=>playNote(n,quando,dur,vol||.32));}
+const PT={0:'Dó',1:'Dó#',2:'Ré',3:'Mib',4:'Mi',5:'Fá',6:'Fá#',7:'Sol',8:'Láb',9:'Lá',10:'Sib',11:'Si'};
+function teclado(escalaSet,destaquePc){const tec=document.getElementById('teclado');if(!tec)return;tec.innerHTML='';const brancas=[0,2,4,5,7,9,11],totalWhite=14;
+for(let oit=0;oit<2;oit++)brancas.forEach(semi=>{const midi=60+oit*12+semi,pc=midi%12;const d=document.createElement('div');d.className='branca'+(pc===destaquePc?' elevada':escalaSet.has(pc)?' escala':'');d.innerHTML='<small>'+PT[pc]+'</small>';d.onclick=()=>{playNote(midi,0,.6,.5);d.classList.add('tocando');setTimeout(()=>d.classList.remove('tocando'),350);};tec.appendChild(d);});
+[1,3,6,8,10].forEach(semi=>{for(let oit=0;oit<2;oit++){const midi=60+oit*12+semi,pc=midi%12;const d=document.createElement('div');d.className='preta'+(pc===destaquePc?' elevada':escalaSet.has(pc)?' escala':'');const pos=brancas.filter(w=>w<semi).length+oit*7;d.style.left='calc('+(pos/totalWhite*100)+'% - 2.2%)';d.onclick=e=>{e.stopPropagation();playNote(midi,0,.6,.5);d.classList.add('tocando');setTimeout(()=>d.classList.remove('tocando'),350);};tec.appendChild(d);}});}
+function msg(t){document.getElementById('msg').textContent=t;}
+const ACORDE=[48,60,64,67,72];
+document.getElementById('btn-leve').onclick=()=>{ACORDE.forEach(n=>playNote(n,0,1.8,.14));msg('Toque leve amostrado: som macio e redondo. Numa modelagem, essa maciez seria calculada na hora.');};
+document.getElementById('btn-forte').onclick=()=>{ACORDE.forEach(n=>playNote(n,0,1.8,.55));msg('Toque forte amostrado: mais brilho e ataque. Compare com o leve: mudou a cor, não só o volume.');};
+msg('Ouça o mesmo acorde leve e forte. Esse som é amostrado, ilustrativo — não é o som do Pianoteq.');</script></body></html>
