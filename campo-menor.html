@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campo harmônico menor: o acorde "errado" — MPB Sound Lab</title>
+<meta name="description" content="Por que aparece um acorde maior no meio da música em tom menor? Entenda o campo harmônico menor, a sétima elevada e ouça a puxada da dominante no teclado.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0b2a6b,#123a8f 55%,#0a1f4d);color:#fff;min-height:100vh;padding:16px}
+  .topo{text-align:center;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-bottom:14px}
+  .topo .marca{font-size:22px;font-weight:800;background:linear-gradient(90deg,#37e6ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{text-align:center;font-size:24px;margin:10px 0 4px}
+  .sub{text-align:center;color:#cfe0ff;font-size:14px;margin-bottom:16px;line-height:1.5;max-width:560px;margin-left:auto;margin-right:auto}
+  .tons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+  .tons button{background:#fff;color:#123a8f;border:none;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;cursor:pointer}
+  .tons button.ativo{background:#ffd81f;color:#123a8f}
+  .alternar{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+  .alternar button{background:rgba(255,255,255,.12);color:#fff;border:2px solid #37e6ff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:800;cursor:pointer}
+  .alternar button.ativo{background:#ffd81f;color:#123a8f;border-color:#ffd81f}
+  .acordes{display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap}
+  .acorde{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:10px 8px;min-width:76px;text-align:center;cursor:pointer;color:#fff}
+  .acorde b{display:block;font-size:19px;color:#ffd81f}
+  .acorde small{color:#cfe0ff;font-size:12px}
+  .acorde.destaque{border-color:#ff4fd8;background:rgba(255,79,216,.18)}
+  .acorde.tocando{background:#2e9e57;border-color:#7CFC9B}
+  .teclado{position:relative;display:flex;max-width:640px;margin:0 auto 16px;height:180px}
+  .branca{flex:1;background:#fff;border:1px solid #9db4e8;border-radius:0 0 6px 6px;position:relative;cursor:pointer}
+  .branca.escala{background:#ffd81f}
+  .branca.elevada{background:#ff4fd8}
+  .branca.tocando{background:#7CFC9B}
+  .branca small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;color:#123a8f;font-weight:700}
+  .preta{position:absolute;top:0;width:4.4%;height:58%;background:#111;border-radius:0 0 5px 5px;cursor:pointer;z-index:2}
+  .preta.escala{background:#c9a400}
+  .preta.elevada{background:#ff4fd8}
+  .preta.tocando{background:#2e9e57}
+  .acoes{text-align:center;margin-bottom:12px}
+  .acoes button{background:#ffd81f;color:#123a8f;border:none;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;margin:4px}
+  .msg{text-align:center;color:#cfe0ff;font-size:15px;max-width:560px;margin:0 auto 14px;line-height:1.5;min-height:44px}
+  .secao{max-width:620px;margin:18px auto;background:rgba(255,255,255,.08);border-radius:14px;padding:16px;line-height:1.6;color:#e7efff}
+  .secao h2{font-size:19px;color:#ffd81f;margin-bottom:8px}
+  .secao p{margin-bottom:8px}
+  .rodape{text-align:center;font-size:13px;color:#9fd8ff;margin-top:18px;line-height:1.6}
+  .rodape a{color:#37e6ff}
+</style>
+</head>
+<body>
+  <div class="topo"><div class="marca">MPB SOUND LAB</div></div>
+  <h1>Campo harmônico menor: o acorde "errado"</h1>
+  <p class="sub">Na música em tom menor aparece um acorde maior que parece fora do lugar. Não é erro: ele é a dominante, a que puxa de volta pra casa. Escolha o tom e ouça a diferença.</p>
+  <div class="tons" id="tons"></div>
+  <div class="alternar">
+    <button id="btn-natural">Menor natural (v menor)</button>
+    <button id="btn-harmonico">Menor harmônico (V maior)</button>
+  </div>
+  <div class="acordes" id="acordes"></div>
+  <div class="teclado" id="teclado"></div>
+  <div class="acoes">
+    <button id="btn-v">▶ Ouvir v → i (natural)</button>
+    <button id="btn-V">▶ Ouvir V → i (harmônico)</button>
+    <button id="btn-giro">▶ Giro do louvor i–VI–III–VII</button>
+  </div>
+  <p class="msg" id="msg"></p>
+
+  <div class="secao">
+    <h2>O acorde que parece errado</h2>
+    <p>Olha o mapa do tom menor natural: os 7 acordes são menor, diminuto, maior, menor, menor, maior, maior. O grau 5 nasce menor — em Lá menor, ele é o Mi menor.</p>
+    <p>Mas no louvor, antes de voltar pro acorde de casa, quase sempre aparece o grau 5 <b>maior</b>: o Mi maior em Lá menor. Parece acorde errado, mas é ele que faz a música "pedir" pra voltar.</p>
+  </div>
+  <div class="secao">
+    <h2>Uma nota muda tudo</h2>
+    <p>A troca é de uma nota só: a sétima nota da escala sobe meio tom. Em Lá menor, o Sol vira Sol sustenido — é a tecla rosa no teclado aí em cima.</p>
+    <p>Com essa nota elevada, o grau 5 vira maior e ganha nome de dominante. Esse é o <b>menor harmônico</b>: o mesmo tom menor, com a sétima elevada pra criar a puxada de volta pra casa. Toque nos dois botões de ouvir e compara: v → i descansa; V → i puxa.</p>
+  </div>
+  <div class="secao">
+    <h2>Onde você já usa isso no louvor</h2>
+    <p>O giro mais comum em tom menor é i–VI–III–VII — em Lá menor: Am – F – C – G. Ele mora no campo natural, sem nenhuma nota alterada.</p>
+    <p>O V maior aparece no momento de voltar pra casa, no fim da frase: …E maior → Am. Você provavelmente já tocou esse acorde sem saber por quê. Agora sabe: é a sétima elevada trabalhando.</p>
+  </div>
+  <div class="secao">
+    <h2>Exercício de 5 minutos</h2>
+    <p>1) Escolha um tom e toque os 7 acordes do mapa, um por vez, falando o grau em voz alta.</p>
+    <p>2) Alterne entre natural e harmônico e repare só no grau 5: menor, depois maior.</p>
+    <p>3) Toque v → i e depois V → i, três vezes cada, e sinta qual dos dois "pede" pra voltar.</p>
+    <p>4) Feche com o giro do louvor e, na última volta, troque o final por V → i.</p>
+  </div>
+  <p class="rodape">Laboratório de som do Matheus — vamos aprender juntos<br>
+  <small>Piano: Salamander Grand Piano (CC-BY 3.0) · som ilustrativo amostrado</small><br>
+  <a href="./index.html">← Todos os estudos</a></p>
+<script>
+/* Tons menores com grafia correta (notas da escala natural e acorde do grau 5) */
+const TONS=[
+ {nome:'Lá menor',raiz:9,escala:['Lá','Si','Dó','Ré','Mi','Fá','Sol'],acordes:['Am','B°','C','Dm','Em','F','G'],V:'E',setima:'Sol',elevada:'Sol#'},
+ {nome:'Mi menor',raiz:4,escala:['Mi','Fá#','Sol','Lá','Si','Dó','Ré'],acordes:['Em','F#°','G','Am','Bm','C','D'],V:'B',setima:'Ré',elevada:'Ré#'},
+ {nome:'Si menor',raiz:11,escala:['Si','Dó#','Ré','Mi','Fá#','Sol','Lá'],acordes:['Bm','C#°','D','Em','F#m','G','A'],V:'F#',setima:'Lá',elevada:'Lá#'},
+ {nome:'Ré menor',raiz:2,escala:['Ré','Mi','Fá','Sol','Lá','Sib','Dó'],acordes:['Dm','E°','F','Gm','Am','Bb','C'],V:'A',setima:'Dó',elevada:'Dó#'},
+ {nome:'Sol menor',raiz:7,escala:['Sol','Lá','Sib','Dó','Ré','Mib','Fá'],acordes:['Gm','A°','Bb','Cm','Dm','Eb','F'],V:'D',setima:'Fá',elevada:'Fá#'},
+ {nome:'Dó menor',raiz:0,escala:['Dó','Ré','Mib','Fá','Sol','Láb','Sib'],acordes:['Cm','D°','Eb','Fm','Gm','Ab','Bb'],V:'G',setima:'Sib',elevada:'Si'},
+ {nome:'Fá menor',raiz:5,escala:['Fá','Sol','Láb','Sib','Dó','Réb','Mib'],acordes:['Fm','G°','Ab','Bbm','Cm','Db','Eb'],V:'C',setima:'Mib',elevada:'Mi'}
+];
+const GRAUS=['i','ii°','III','iv','v','VI','VII'];
+const PASSOS=[0,2,3,5,7,8,10]; /* menor natural */
+const PT={0:'Dó',1:'Dó#',2:'Ré',3:'Mib',4:'Mi',5:'Fá',6:'Fá#',7:'Sol',8:'Láb',9:'Lá',10:'Sib',11:'Si'};
+let tomIdx=0, harmonico=true, ctx=null;
+function audio(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
+function freq(midi){return 440*Math.pow(2,(midi-69)/12);}
+/* Piano amostrado: Salamander Grand Piano (Yamaha C5, Alexander Holm, CC-BY 3.0) */
+const SAMPLE_MAP={36:"C2",39:"Ds2",42:"Fs2",45:"A2",48:"C3",51:"Ds3",54:"Fs3",57:"A3",60:"C4",63:"Ds4",66:"Fs4",69:"A4",72:"C5",75:"Ds5",78:"Fs5",81:"A5",84:"C6"};
+const sampleBuffers={}; let samplesState="idle";
+function loadSamples(){
+  if(samplesState!=="idle")return; samplesState="loading";
+  const ac=audio();
+  const jobs=Object.entries(SAMPLE_MAP).map(([midi,name])=>
+    fetch("samples/"+name+".b64").then(r=>{if(!r.ok)throw new Error(name);return r.text();})
+    .then(b64=>{const bin=atob(b64.trim());const bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      return ac.decodeAudioData(bytes.buffer);})
+    .then(buf=>{sampleBuffers[midi]=buf;}));
+  Promise.all(jobs).then(()=>{samplesState="ready";})
+    .catch(()=>{samplesState=Object.keys(sampleBuffers).length?"ready":"failed";});
+}
+function nearestSample(midi){let best=null,bd=1e9;for(const m of Object.keys(sampleBuffers)){const d=Math.abs(+m-midi);if(d<bd){bd=d;best=+m;}}return best;}
+function playNote(midi,quando,dur,vol){
+  loadSamples();
+  const ac=audio(), t=ac.currentTime+quando;
+  if(samplesState==="ready"){
+    const sm=nearestSample(midi);
+    if(sm!==null){
+      const src=ac.createBufferSource(); src.buffer=sampleBuffers[sm];
+      src.playbackRate.value=Math.pow(2,(midi-sm)/12);
+      const g=ac.createGain(); const peak=Math.min(1,vol*1.6);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak,t+.008);
+      const rel=Math.max(dur,.35);
+      g.gain.setValueAtTime(peak,t+rel); g.gain.exponentialRampToValueAtTime(.001,t+rel+.25);
+      src.connect(g); g.connect(ac.destination); src.start(t); src.stop(t+rel+.35);
+      return;
+    }
+  }
+  const o=ac.createOscillator(), g=ac.createGain();
+  o.type='triangle'; o.frequency.value=freq(midi);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
+  g.gain.exponentialRampToValueAtTime(.001,t+Math.max(dur,.3));
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+Math.max(dur,.3)+.05);
+}
+/* notas (midi) da tríade de um grau; grau 4 (o quinto) muda no harmônico */
+function notasDoGrau(grau){
+  const t=TONS[tomIdx];
+  const base=48+t.raiz; /* raiz na região do Dó3 */
+  const idx=[grau,grau+2,grau+4];
+  return idx.map(i=>{
+    let semi=PASSOS[i%7]+12*Math.floor(i/7);
+    if(harmonico&&grau===4&&i===6)semi+=1; /* sétima elevada vira a terça do V */
+    return base+semi;
+  });
+}
+function tocarAcorde(grau,quando,dur){
+  const notas=notasDoGrau(grau);
+  playNote(notas[0]-12,quando,dur,.4);
+  notas.forEach(n=>playNote(n+12,quando,dur,.32));
+  const card=document.querySelectorAll('.acorde')[grau];
+  if(card){setTimeout(()=>card.classList.add('tocando'),quando*1000);
+    setTimeout(()=>card.classList.remove('tocando'),quando*1000+Math.min(dur,1.2)*1000);}
+}
+function desenhar(){
+  const t=TONS[tomIdx];
+  const tonsEl=document.getElementById('tons'); tonsEl.innerHTML='';
+  TONS.forEach((tt,i)=>{const b=document.createElement('button');b.textContent=tt.nome.replace(' menor','m');
+    if(i===tomIdx)b.className='ativo'; b.onclick=()=>{tomIdx=i;desenhar();}; tonsEl.appendChild(b);});
+  document.getElementById('btn-natural').className=harmonico?'':'ativo';
+  document.getElementById('btn-harmonico').className=harmonico?'ativo':'';
+  const acEl=document.getElementById('acordes'); acEl.innerHTML='';
+  t.acordes.forEach((nome,g)=>{
+    const d=document.createElement('button');
+    const ehCinco=g===4;
+    d.className='acorde'+(ehCinco&&harmonico?' destaque':'');
+    const rotulo=ehCinco&&harmonico?t.V:nome;
+    const grau=ehCinco&&harmonico?'V':GRAUS[g];
+    d.innerHTML='<b>'+rotulo+'</b><small>grau '+grau+'</small>';
+    d.onclick=()=>{tocarAcorde(g,0,1.4);
+      document.getElementById('msg').textContent=ehCinco
+        ? (harmonico? t.V+' maior: a sétima elevada ('+t.elevada+') transformou o grau 5 em dominante. É ele que puxa de volta pro '+t.acordes[0]+'.'
+                     : nome+': no campo natural o grau 5 é menor. Ele descansa, mas não puxa pra casa como o '+t.V+' maior.')
+        : rotulo+' é o grau '+grau+' de '+t.nome+'. Toque nos outros pra ouvir o mapa inteiro.';};
+    acEl.appendChild(d);
+  });
+  /* teclado C4..B5: escala em amarelo, sétima elevada em rosa */
+  const escalaSet=new Set(PASSOS.map(s=>(t.raiz+s)%12));
+  const elevadaPc=(t.raiz+11)%12;
+  const tec=document.getElementById('teclado'); tec.innerHTML='';
+  const brancas=[0,2,4,5,7,9,11], totalWhite=14;
+  for(let oit=0;oit<2;oit++)brancas.forEach(semi=>{
+    const midi=60+oit*12+semi, pc=midi%12;
+    const d=document.createElement('div');
+    d.className='branca'+(harmonico&&pc===elevadaPc?' elevada':escalaSet.has(pc)?' escala':'');
+    d.innerHTML='<small>'+PT[pc]+'</small>';
+    d.onclick=()=>tocarTecla(midi,d); tec.appendChild(d);
+  });
+  [1,3,6,8,10].forEach(semi=>{for(let oit=0;oit<2;oit++){
+    const midi=60+oit*12+semi, pc=midi%12;
+    const d=document.createElement('div');
+    d.className='preta'+(harmonico&&pc===elevadaPc?' elevada':escalaSet.has(pc)?' escala':'');
+    const posBefore=brancas.filter(w=>w<semi).length+oit*7;
+    d.style.left='calc('+(posBefore/totalWhite*100)+'% - 2.2%)';
+    d.onclick=e=>{e.stopPropagation();tocarTecla(midi,d);};
+    tec.appendChild(d);
+  }});
+  document.getElementById('msg').textContent=harmonico
+    ? 'Em '+t.nome+', o '+t.setima+' sobe pra '+t.elevada+' (tecla rosa) e o grau 5 vira '+t.V+' maior, a dominante. Ouça V → i e sinta a puxada.'
+    : 'Mapa natural de '+t.nome+': '+t.acordes.join(' – ')+'. O grau 5 é '+t.acordes[4]+', menor. Agora liga o harmônico e compara.';
+}
+function tocarTecla(midi,el){
+  playNote(midi,0,.6,.5);
+  el.classList.add('tocando'); setTimeout(()=>el.classList.remove('tocando'),350);
+  const t=TONS[tomIdx];
+  if(harmonico&&midi%12===(t.raiz+11)%12)
+    document.getElementById('msg').textContent='Essa é a sétima elevada: '+t.elevada+'. É ela que transforma o '+t.acordes[4]+' em '+t.V+' maior.';
+}
+document.getElementById('btn-natural').onclick=()=>{harmonico=false;desenhar();};
+document.getElementById('btn-harmonico').onclick=()=>{harmonico=true;desenhar();};
+document.getElementById('btn-v').onclick=()=>{
+  const antes=harmonico; harmonico=false; desenhar();
+  tocarAcorde(4,0,1.5); tocarAcorde(0,1.6,1.8);
+  document.getElementById('msg').textContent='v → i natural: descansa, mas sem aquela vontade de voltar. Agora ouve o V maior.';
+};
+document.getElementById('btn-V').onclick=()=>{
+  harmonico=true; desenhar();
+  tocarAcorde(4,0,1.5); tocarAcorde(0,1.6,1.8);
+  const t=TONS[tomIdx];
+  document.getElementById('msg').textContent='V → i harmônico: o '+t.V+' maior puxa de volta pro '+t.acordes[0]+'. É essa a puxada da dominante.';
+};
+document.getElementById('btn-giro').onclick=()=>{
+  [0,5,2,6].forEach((g,i)=>tocarAcorde(g,i*1.5,1.4));
+  const t=TONS[tomIdx];
+  document.getElementById('msg').textContent='Giro do louvor em '+t.nome+': '+[0,5,2,6].map(g=>t.acordes[g]).join(' – ')+' (i–VI–III–VII), tudo do campo natural.';
+};
+desenhar();
+</script>
+</body>
+</html>
