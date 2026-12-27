@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sinais com a mão no louvor — MPB Sound Lab</title><meta name="description" content="Dedos pra cima tom maior, dedos pra baixo tom menor, comandos terminar, baixar, subir e repetir. Tabela e treino rápido.">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0b2a6b,#123a8f 55%,#0a1f4d);color:#fff;min-height:100vh;padding:16px}
+.topo{text-align:center;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-bottom:14px}.marca{font-size:22px;font-weight:800;background:linear-gradient(90deg,#37e6ff,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{text-align:center;font-size:24px;margin:10px 0 4px}.sub{text-align:center;color:#cfe0ff;font-size:14px;margin:0 auto 16px;line-height:1.5;max-width:560px}
+.secao{max-width:620px;margin:18px auto;background:rgba(255,255,255,.08);border-radius:14px;padding:16px;line-height:1.6;color:#e7efff}.secao h2{font-size:19px;color:#ffd81f;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid rgba(255,255,255,.3);padding:8px;text-align:left;font-size:15px}th{color:#ffd81f}
+.acoes{text-align:center;margin:14px 0}.acoes button{background:#ffd81f;color:#123a8f;border:none;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:800;cursor:pointer;margin:4px}
+.opcoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.opcoes button{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:12px 16px;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.pergunta{text-align:center;font-size:34px;margin:10px 0}.msg{text-align:center;color:#cfe0ff;min-height:26px;margin-top:10px}
+.rodape{text-align:center;font-size:13px;color:#9fd8ff;margin-top:18px;line-height:1.6}.rodape a{color:#37e6ff}</style></head>
+<body><div class="topo"><div class="marca">MPB SOUND LAB</div></div>
+<h1>Sinais com a mão no louvor</h1><p class="sub">O líder mostra com a mão, a equipe entende sem falar nada. Dedos pra cima: tom maior. Dedos pra baixo: tom menor.</p>
+<div class="secao"><h2>☝️ Maiores — dedos pra cima</h2><table>
+<tr><th>Sinal</th><th>Tom</th></tr>
+<tr><td>1 dedo</td><td>Dó maior</td></tr><tr><td>2 dedos</td><td>Ré maior</td></tr><tr><td>3 dedos</td><td>Mi maior</td></tr>
+<tr><td>4 dedos</td><td>Fá maior</td></tr><tr><td>5 dedos</td><td>Sol maior</td></tr>
+<tr><td>Polegar + mindinho (sinal solto)</td><td>Lá maior</td></tr><tr><td>Só o mindinho</td><td>Si maior</td></tr></table></div>
+<div class="secao"><h2>👇 Menores — dedos pra baixo</h2><p>Mesma contagem, mão virada: 1 pra baixo Dó menor, 2 Ré menor, 3 Mi menor, 4 Fá menor, 5 Sol menor, sinal solto pra baixo Lá menor, mindinho pra baixo Si menor.</p></div>
+<div class="secao"><h2>Comandos</h2><table>
+<tr><td>✊ Punho fechado</td><td>Terminando a música</td></tr>
+<tr><td>Palma pra baixo</td><td>Som mais baixo</td></tr>
+<tr><td>Palma subindo</td><td>Som mais alto, majestoso</td></tr>
+<tr><td>Dedo girando</td><td>Repetir essa parte</td></tr></table>
+<p><b>Atenção:</b> o sinal muda de igreja pra igreja e de equipe pra equipe. Combina antes do culto pra ninguém entrar no tom errado.</p></div>
+<div class="secao"><h2>Treino rápido</h2><p style="text-align:center">Que tom é esse sinal?</p><div class="pergunta" id="pergunta">✌️ pra cima</div>
+<div class="opcoes" id="opcoes"></div><p class="msg" id="msg"></p>
+<div class="acoes"><button id="novo">Outro sinal</button></div></div>
+<div class="secao"><h2>Exercício de 1 minuto</h2><p>Mostra os 7 sinais maiores e os 7 menores pra você mesmo no espelho, falando o tom em voz alta. Um minuto por dia e no culto você lê sem pensar.</p></div>
+<p class="rodape">Laboratório de som do Matheus — vamos aprender juntos<br><a href="./index.html">← Todos os estudos</a></p>
+<script>
+const SINAIS=[['1 dedo','pra cima','Dó maior'],['2 dedos','pra cima','Ré maior'],['3 dedos','pra cima','Mi maior'],['4 dedos','pra cima','Fá maior'],['5 dedos','pra cima','Sol maior'],['Polegar + mindinho','pra cima','Lá maior'],['Só o mindinho','pra cima','Si maior'],['1 dedo','pra baixo','Dó menor'],['2 dedos','pra baixo','Ré menor'],['3 dedos','pra baixo','Mi menor'],['4 dedos','pra baixo','Fá menor'],['5 dedos','pra baixo','Sol menor'],['Polegar + mindinho','pra baixo','Lá menor'],['Só o mindinho','pra baixo','Si menor']];
+let atual=null,acertos=0,total=0;
+function novo(){atual=SINAIS[Math.floor(Math.random()*SINAIS.length)];
+document.getElementById('pergunta').textContent=atual[0]+' '+atual[1];
+const ops=new Set([atual[2]]);while(ops.size<4)ops.add(SINAIS[Math.floor(Math.random()*SINAIS.length)][2]);
+const el=document.getElementById('opcoes');el.innerHTML='';
+[...ops].sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement('button');b.textContent=o;
+b.onclick=()=>{total++;if(o===atual[2]){acertos++;document.getElementById('msg').textContent='Isso! '+atual[2]+'. Acertos: '+acertos+'/'+total;setTimeout(novo,900);}
+else document.getElementById('msg').textContent='Quase: é '+atual[2]+'. Acertos: '+acertos+'/'+total;};
+el.appendChild(b);});}
+document.getElementById('novo').onclick=novo;novo();
+</script></body></html>
