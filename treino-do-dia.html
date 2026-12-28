@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino do dia — MPB Sound Lab</title>
+<meta name="description" content="Um roteirinho curto por dia pra quem toca teclado na igreja: três passos, marque o que fez e veja sua sequência crescer.">
+<style>
+:root{--fundo:#141a33;--painel:#1c2447;--ciano:#00dcff;--magenta:#ff4fd8;--amarelo:#ffd83d;--texto:#eef1ff;--suave:#aab3d9;--verde:#3ddc84}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#141a33,#1a2145);color:var(--texto);margin:0;padding:24px 16px 36px;text-align:center}
+h1{font-size:30px;margin:8px 0 4px;background:linear-gradient(90deg,var(--ciano),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--suave);max-width:540px;margin:0 auto;line-height:1.6}
+.hoje{color:var(--amarelo);font-weight:700;margin:18px 0 0}
+.passos{max-width:560px;margin:18px auto 0;display:grid;gap:12px;text-align:left}
+.passo{background:var(--painel);border:2px solid var(--ciano);border-radius:16px;padding:16px}
+.passo.feito{border-color:var(--verde);opacity:.85}
+.passo b{font-size:19px;color:var(--amarelo)}
+.passo p{margin:6px 0 12px;color:var(--suave);line-height:1.5}
+.passo a{color:var(--ciano);font-weight:700}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;background:var(--amarelo);color:#141a33;cursor:pointer}
+.passo.feito button{background:var(--verde)}
+.sequencia{max-width:560px;margin:20px auto 0;background:var(--painel);border-radius:16px;padding:16px;line-height:1.6}
+.sequencia b{color:var(--amarelo);font-size:22px}
+footer{margin-top:30px;color:var(--suave);font-size:14px;line-height:1.7}
+footer a{color:var(--ciano)}
+</style>
+</head>
+<body>
+<h1>📅 Treino do dia</h1>
+<p class="sub">Três passinhos curtos por dia, girando pelos estudos do app. Abre, treina um pouquinho e marca o ✓. Um passo de cada vez, chegaremos lá.</p>
+<p class="hoje" id="hoje"></p>
+<div class="passos" id="passos"></div>
+<div class="sequencia" id="sequencia"></div>
+<footer>MPB Sound Lab — Laboratório de som do Matheus · vamos aprender juntos<br>
+<a href="./">Voltar pros estudos</a> · <a href="https://www.instagram.com/mpbsoundlab/">Instagram @mpbsoundlab</a></footer>
+<script>
+const ESTUDOS=[
+ {t:'Ciclo das Notas',u:'ciclo.html',d:'Escolha um tom e veja a escala, o campo harmônico e um giro de louvor prontinho nele.'},
+ {t:'Campo harmônico maior',u:'campo-maior.html',d:'Os 7 acordes da família, sempre na mesma ordem. Ouça o mapa inteiro e o giro I–V–vi–IV.'},
+ {t:'Pare de decorar o campo',u:'campo-sem-decorar.html',d:'Monte os acordes pela escala: pega, pula, pega. Sem decorar tabela.'},
+ {t:'Campo harmônico menor',u:'campo-menor.html',d:'Por que aparece um acorde maior no meio da música em tom menor? Ouça a puxada.'},
+ {t:'Pentatônica sem medo',u:'pentatonica.html',d:'As 5 notas que não brigam com o acorde, com fills sobre o giro do louvor.'},
+ {t:'4 acordes com 1 nota',u:'quatro-acordes.html',d:'Maior, menor, diminuto e aumentado mudando uma nota só. Escuta a cor mudar.'},
+ {t:'Diminuto de passagem',u:'diminuto.html',d:'Um diminuto meio tom abaixo do alvo empurra a música pra frente. Ouça com e sem.'},
+ {t:'A descida bonita',u:'descida.html',d:'O baixo desce de degrau em degrau: Fá–Mi–Ré–Dó. Entenda o acorde emprestado.'},
+ {t:'Não sabe o tom? Gira',u:'gira.html',d:'O cantor mudou o tom? Veja cada acorde girar junto, grau por grau.'},
+ {t:'Sinais com a mão',u:'sinais.html',d:'Dedos pra cima tom maior, pra baixo menor. Treine no joguinho da tabela.'},
+ {t:'Desafio de ouvido',u:'desafio-ouvido.html',d:'Ouça a progressão e toque os graus na ordem. Quantas rodadas você acerta?'},
+ {t:'Harmonizador a 4 vozes',u:'harmonizador.html',d:'Monte uma melodia e ouça soprano, contralto, tenor e baixo juntos ou separados.'}
+];
+const MINUTOS=['5 minutinhos','uns 5 minutos','5 minutos sem pressa'];
+function chaveDia(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const agora=new Date(), hoje=chaveDia(agora);
+const numeroDia=Math.floor((agora-new Date(agora.getFullYear(),0,0))/86400000);
+const inicio=(numeroDia*3)%ESTUDOS.length;
+const roteiro=[0,1,2].map(i=>ESTUDOS[(inicio+i)%ESTUDOS.length]);
+document.getElementById('hoje').textContent='Roteiro de hoje · '+agora.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+let dados={};
+try{dados=JSON.parse(localStorage.getItem('mpb-treino')||'{}')}catch(e){dados={}}
+if(!dados.dias)dados.dias={};
+if(!dados.dias[hoje])dados.dias[hoje]=[false,false,false];
+function salvar(){try{localStorage.setItem('mpb-treino',JSON.stringify(dados))}catch(e){}}
+function sequencia(){
+ let s=0;const d=new Date(agora);
+ if(!(dados.dias[hoje]||[]).every(Boolean))d.setDate(d.getDate()-1);
+ while(true){const k=chaveDia(d);if(dados.dias[k]&&dados.dias[k].every(Boolean)){s++;d.setDate(d.getDate()-1)}else break}
+ return s;
+}
+function desenhar(){
+ const caixa=document.getElementById('passos');caixa.innerHTML='';
+ roteiro.forEach((e,i)=>{
+  const feito=dados.dias[hoje][i];
+  const div=document.createElement('div');div.className='passo'+(feito?' feito':'');
+  div.innerHTML='<b>Passo '+(i+1)+' · '+e.t+'</b><p>'+e.d+'<br>Tempo: '+MINUTOS[i]+'. <a href="'+e.u+'">Abrir o estudo →</a></p>';
+  const b=document.createElement('button');b.textContent=feito?'✓ Feito! Tocar pra desmarcar':'Marcar como feito';
+  b.onclick=()=>{dados.dias[hoje][i]=!dados.dias[hoje][i];salvar();desenhar()};
+  div.appendChild(b);caixa.appendChild(div);
+ });
+ const feitos=dados.dias[hoje].filter(Boolean).length,s=sequencia();
+ document.getElementById('sequencia').innerHTML=feitos===3
+  ?'<b>🎉 Roteiro de hoje completo!</b><br>Sequência: <b>'+s+(s===1?' dia':' dias')+'</b> treinando. Amanhã tem roteiro novo, volta aqui.'
+  :'Hoje: <b>'+feitos+' de 3</b> passos feitos.<br>Sequência atual: <b>'+s+(s===1?' dia':' dias')+'</b>. Completa os 3 pra sequência crescer — fica guardado neste aparelho.';
+}
+desenhar();
+</script>
+</body>
+</html>

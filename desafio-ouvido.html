@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio de ouvido — MPB Sound Lab</title>
+<meta name="description" content="Ouça a progressão de acordes e toque os graus na ordem. Treino de ouvido pra quem toca teclado na igreja.">
+<style>
+:root{--fundo:#141a33;--painel:#1c2447;--ciano:#00dcff;--magenta:#ff4fd8;--amarelo:#ffd83d;--texto:#eef1ff;--suave:#aab3d9;--verde:#3ddc84;--vermelho:#ff6b6b}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#141a33,#1a2145);color:var(--texto);margin:0;padding:24px 16px 36px;text-align:center}
+h1{font-size:30px;margin:8px 0 4px;background:linear-gradient(90deg,var(--ciano),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--suave);max-width:540px;margin:0 auto;line-height:1.6}
+.placar{color:var(--amarelo);font-weight:700;margin:16px 0 0;font-size:18px}
+.quadro{max-width:560px;margin:16px auto 0;background:var(--painel);border-radius:16px;padding:18px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 18px;background:var(--amarelo);color:#141a33;cursor:pointer;margin:4px}
+button.secundario{background:#2a3468;color:var(--texto)}
+.graus{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.graus button{padding:16px 4px;font-size:17px;background:#2a3468;color:var(--texto);border:2px solid var(--ciano)}
+.graus button small{display:block;font-size:12px;color:var(--suave);font-weight:400;margin-top:2px}
+.escolha{min-height:34px;font-size:22px;font-weight:700;letter-spacing:2px;margin:14px 0 4px;color:var(--ciano)}
+.recado{min-height:48px;color:var(--suave);line-height:1.5;margin:8px 0}
+.recado b{color:var(--verde)} .recado .erro{color:var(--vermelho);font-weight:700}
+select{font:inherit;padding:10px;border-radius:12px;background:#2a3468;color:var(--texto);border:2px solid var(--ciano)}
+footer{margin-top:30px;color:var(--suave);font-size:14px;line-height:1.7}
+footer a{color:var(--ciano)}
+</style>
+</head>
+<body>
+<h1>🎧 Desafio de ouvido</h1>
+<p class="sub">Eu toco uma progressão de 4 acordes no tom de Dó maior. Você escuta e toca os graus na ordem que ouviu. Sem pressa: pode ouvir de novo quantas vezes quiser.</p>
+<p class="placar" id="placar">Placar: 0 acertos em 0 rodadas</p>
+<div class="quadro">
+ <label for="nivel">Nível: </label>
+ <select id="nivel">
+  <option value="facil">Fácil — só I, V, vi e IV (o giro do louvor)</option>
+  <option value="medio">Médio — entra o ii e o iii</option>
+  <option value="dificil">Difícil — os 7 graus da família</option>
+ </select>
+ <div style="margin-top:14px">
+  <button id="ouvir">▶ Ouvir a progressão</button>
+  <button id="nova" class="secundario">↺ Nova rodada</button>
+ </div>
+ <div class="escolha" id="escolha">_ _ _ _</div>
+ <div class="graus" id="graus"></div>
+ <p class="recado" id="recado">Aperta o ▶, escuta com calma e toca os graus na ordem.</p>
+ <button id="apagar" class="secundario">⌫ Apagar último</button>
+ <button id="conferir">✓ Conferir</button>
+</div>
+<footer>MPB Sound Lab — Laboratório de som do Matheus · vamos aprender juntos<br>
+<a href="./">Voltar pros estudos</a> · <a href="treino-do-dia.html">Treino do dia</a> · <a href="https://www.instagram.com/mpbsoundlab/">Instagram @mpbsoundlab</a></footer>
+<script>
+// Graus do campo de Dó maior: nome, acorde, notas (MIDI)
+const GRAUS=[
+ {g:'I',nome:'Dó maior',notas:[48,60,64,67]},
+ {g:'ii',nome:'Ré menor',notas:[50,62,65,69]},
+ {g:'iii',nome:'Mi menor',notas:[52,64,67,71]},
+ {g:'IV',nome:'Fá maior',notas:[53,65,69,72]},
+ {g:'V',nome:'Sol maior',notas:[55,67,71,74]},
+ {g:'vi',nome:'Lá menor',notas:[57,69,72,76]},
+ {g:'vii°',nome:'Si diminuto',notas:[59,71,74,77]}
+];
+const NIVEIS={facil:[0,4,5,3],medio:[0,1,2,3,4,5],dificil:[0,1,2,3,4,5,6]};
+let rodada=[],escolha=[],acertos=0,rodadas=0,tocando=false,audio=null;
+function ctx(){if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}
+// Piano simples: duas senoides com queda rápida, imitando o ataque da corda
+function nota(midi,quando,dur){
+ const ac=ctx(),f=440*Math.pow(2,(midi-69)/12);
+ [[f,0.22],[f*2,0.07],[f*3,0.025]].forEach(([freq,vol])=>{
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(0,quando);
+  g.gain.linearRampToValueAtTime(vol,quando+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,quando+dur);
+  o.connect(g).connect(ac.destination);o.start(quando);o.stop(quando+dur+0.05);
+ });
+}
+function tocarProgressao(){
+ if(tocando||!rodada.length)return;tocando=true;
+ const ac=ctx(),t0=ac.currentTime+0.08;
+ rodada.forEach((idx,i)=>{GRAUS[idx].notas.forEach(n=>nota(n,t0+i*1.15,1.35))});
+ setTimeout(()=>{tocando=false},rodada.length*1150+400);
+}
+function novaRodada(){
+ const opcoes=NIVEIS[document.getElementById('nivel').value];
+ rodada=[];escolha=[];
+ // Começa quase sempre no I, como a maioria dos louvores, e sorteia o resto sem repetir vizinho
+ rodada.push(Math.random()<0.75?0:opcoes[Math.floor(Math.random()*opcoes.length)]);
+ while(rodada.length<4){
+  const c=opcoes[Math.floor(Math.random()*opcoes.length)];
+  if(c!==rodada[rodada.length-1])rodada.push(c);
+ }
+ desenhar();
+ document.getElementById('recado').textContent='Rodada nova! Aperta o ▶ e escuta com calma.';
+}
+function desenhar(){
+ const vagas=[0,1,2,3].map(i=>escolha[i]!==undefined?GRAUS[escolha[i]].g:'_');
+ document.getElementById('escolha').textContent=vagas.join('  ');
+ document.getElementById('placar').textContent='Placar: '+acertos+' acertos em '+rodadas+(rodadas===1?' rodada':' rodadas');
+}
+const caixa=document.getElementById('graus');
+GRAUS.forEach((gr,idx)=>{
+ const b=document.createElement('button');
+ b.innerHTML=gr.g+'<small>'+gr.nome+'</small>';
+ b.onclick=()=>{
+  if(escolha.length>=4)return;
+  escolha.push(idx);
+  const ac=ctx();gr.notas.forEach(n=>nota(n,ac.currentTime+0.02,1.1));
+  desenhar();
+ };
+ caixa.appendChild(b);
+});
+document.getElementById('ouvir').onclick=tocarProgressao;
+document.getElementById('nova').onclick=novaRodada;
+document.getElementById('nivel').onchange=novaRodada;
+document.getElementById('apagar').onclick=()=>{escolha.pop();desenhar()};
+document.getElementById('conferir').onclick=()=>{
+ const r=document.getElementById('recado');
+ if(escolha.length<4){r.textContent='Faltam graus: toca os 4 na ordem antes de conferir.';return}
+ rodadas++;
+ const certa=rodada.map(i=>GRAUS[i].g).join(' – ');
+ if(escolha.every((v,i)=>v===rodada[i])){
+  acertos++;
+  r.innerHTML='<b>🎉 Acertou!</b> Era '+certa+'. Aperta ↺ pra próxima rodada.';
+ }else{
+  const quantos=escolha.filter((v,i)=>v===rodada[i]).length;
+  r.innerHTML='<span class="erro">Quase!</span> Você acertou '+quantos+' de 4. A progressão era '+certa+'. Ouve de novo no ▶ e tenta outra vez, ou ↺ pra rodada nova.';
+ }
+ desenhar();
+};
+novaRodada();
+</script>
+</body>
+</html>
